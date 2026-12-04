@@ -7,3 +7,6 @@ node_modules/
 
 # env files
 .env
+
+# DB files
+*.db

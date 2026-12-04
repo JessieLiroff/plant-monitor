@@ -9,7 +9,8 @@
     "start": "node --env-file=.env src/index.ts",
     "dev": "node --watch --env-file=.env src/index.ts",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "seed": "node src/seed.ts"
   },
   "keywords": [],
   "author": "",

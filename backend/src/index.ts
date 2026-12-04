@@ -1,4 +1,5 @@
 type Reading = {
+  pin: number;
   name: string;
   raw: number;
   percentage: number;

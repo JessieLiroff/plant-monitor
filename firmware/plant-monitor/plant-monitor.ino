@@ -51,12 +51,13 @@ void handleReadings() {
 
   for (int i = 0; i < numberOfSensors(); i++) {
     int value = analogRead(sensors[i].pin);
+    String pin = "\"pin\":" + String(sensors[i].pin);
     String name = "\"name\":\"" + String(sensors[i].name) + "\"";
     String moisturePercentage = "\"percentage\":" + String(findMoisturePercentage(sensors[i], value));
     String raw = "\"raw\":" + String(value);
     String comma = i == numberOfSensors() - 1 ? "" : ", ";
 
-    readings += "{" + name + "," + moisturePercentage + "," + raw + "}" + comma;
+    readings += "{" + pin + "," + name + "," + moisturePercentage + "," + raw + "}" + comma;
   }
 
   readings += "]";
