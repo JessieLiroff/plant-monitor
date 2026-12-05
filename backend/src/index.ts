@@ -1,3 +1,5 @@
+import { db } from "./db.ts";
+
 type Reading = {
   pin: number;
   name: string;
@@ -22,9 +24,39 @@ async function fetchReadings(): Promise<Reading[]> {
   return await response.json();
 }
 
-try {
+async function main() {
+  const daysSinceLast = db.prepare(
+    "SELECT julianday('now') - julianday(MAX(CREATED_AT)) AS DAYS_SINCE FROM Readings",
+  );
+
+  const result = daysSinceLast.get() as { DAYS_SINCE: number | null };
+  const days = result.DAYS_SINCE;
+
+  if (days !== null && days < 3) {
+    console.log(`Last reading ${days.toFixed(1)} days ago, skipping`);
+    return;
+  }
+
   const readings = await fetchReadings();
-  console.log(readings);
+
+  const findPlant = db.prepare("SELECT ID FROM Plants WHERE PIN = ?");
+  const findReading = db.prepare(
+    "INSERT INTO Readings (PLANT_ID, RAW, PERCENTAGE) VALUES (?,  ?, ?)",
+  );
+
+  readings.forEach((reading) => {
+    const plant = findPlant.get(reading.pin) as { ID: number } | undefined;
+
+    if (!plant) {
+      console.warn(`No plant found for PIN ${reading.pin}`);
+      return;
+    }
+    findReading.run(plant.ID, reading.raw, reading.percentage);
+  });
+}
+
+try {
+  await main();
 } catch (error) {
   // `error` is `unknown` here: anything can be thrown in JS, not just Errors.
   // `instanceof Error` narrows it so TS knows `.name` exists.
